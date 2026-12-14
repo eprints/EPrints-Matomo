@@ -807,7 +807,7 @@ sub _bulk_ping
 	# if we submmit json with the correct content-type header, we should get json back
 	my $returned_json = eval { $self->{json}->decode($response->decoded_content) } or do
 	{
-		$self->_log("Could not parse expected json response from Matomo ", 1);
+		$self->_log("Could not parse expected json response from Matomo: ".$response->decoded_content, 1);
 		return 0;
 	};
 	if (   $response->header('Client-Warning')
