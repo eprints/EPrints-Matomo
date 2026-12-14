@@ -36,7 +36,7 @@ To start uploading historic access data, run `./bin/start_historic_access_upload
 
 Add the following to crontab to trigger daily upload at 3am:
 
-`* 3 * * * perl /opt/eprint3s/ingredients/EPrints-Matomo/bin/yesterdays_accesses.pl ARCHIVE_ID`
+`* 3 * * * perl /opt/eprint3s/ingredients/EPrints-Matomo/bin/yesterdays_accesses.pl ARCHIVE_ID >> /opt/eprints3/archives/ARCHIVE_ID/var/matomo_accesses.log`
 
 Note that this script (and all other scripts in this ingredient) uses the UTC timezone.
 
