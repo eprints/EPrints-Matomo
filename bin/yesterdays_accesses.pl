@@ -20,6 +20,9 @@ if( !defined $session )
 
 my $repo   = $session;
 
+# likely run from cron, so don't want too much cronspam
+$repo->{config}->{'matomo'}->{'verbosity'} = 0;
+
 my $plugin = $repo->plugin('Event::MatomoEvent');
 
 $plugin->initiate_yesterdays_upload($repo);
