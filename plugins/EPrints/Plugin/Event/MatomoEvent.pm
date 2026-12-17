@@ -674,7 +674,7 @@ sub initiate_yesterdays_upload
 
 	if(-e $log_file){
 		# log file exists, so the batch is already in progress
-		$self->_log("Yesterday's access data is already being uploaded. Do you want to restart batch $batch_name instead?");
+		$self->_log("Yesterday's access data is already being uploaded. Do you want to restart batch $batch_name instead?", 1);
 		return 0;
 	}
 	my $today = EPrints::Time::iso_date();
@@ -682,11 +682,13 @@ sub initiate_yesterdays_upload
 	my $to_access_id = $self->_get_day_access_id($yesterday, 1);
 
 	if(! defined $to_access_id || ! defined $from_access_id){
-		$self->_log("Unable to find access id from the beginning or end of yesterday. Unable to initiate data upload");
+		$self->_log("Unable to find access id from the beginning or end of yesterday. Unable to initiate data upload", 1);
 		return 0;
 	}
 
-	$self->_log("initiate_yesterdays_upload: Will commence $batch_name from access id $from_access_id to $to_access_id");
+	#printing to STDOUT as this is run as a script
+	my $timestamp = EPrints::Time::get_iso_timestamp();
+	print "[$timestamp] initiate_yesterdays_upload: Will commence $batch_name from access id $from_access_id to $to_access_id";
 	
 	my $status = $self->trigger_bulk_upload($batch_name,  $from_access_id, $to_access_id );
 	
