@@ -25,4 +25,10 @@ $repo->{config}->{'matomo'}->{'verbosity'} = 0;
 
 my $plugin = $repo->plugin('Event::MatomoEvent');
 
-$plugin->initiate_yesterdays_upload($repo);
+my $result = $plugin->initiate_yesterdays_upload($repo);
+
+if ( $result eq "failed" )
+{
+	print STDERR "Failed to create MatomoEvent task in the event queue\n";
+	exit 1;
+}

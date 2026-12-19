@@ -183,7 +183,11 @@ sub trigger_bulk_upload
 		params => [ "First run of $batch_name access", $batch_name, EPrints::Time::iso_datetime() ],
 	});
 
-	return $event->get_value( "status" )
+	if ( $event )
+	{
+		return $event->get_value( "status" )
+	}
+	return "unknown";
 
 }
 
@@ -650,6 +654,11 @@ sub initiate_historic_upload
 	$self->_log("initiate_historic_upload: Will commence " . LEGACY_BATCH_NAME ." from access id $from_access_id to $to_access_id");
 	
 	my $status = $self->trigger_bulk_upload(LEGACY_BATCH_NAME, $from_access_id , $to_access_id );
+
+	if ( $status eq "unknown" )
+        {
+		return  $self->check_log_file( $log_file );
+        }
 	
 	return $status;
 
@@ -691,8 +700,40 @@ sub initiate_yesterdays_upload
 	print "[$timestamp] initiate_yesterdays_upload: Will commence $batch_name from access id $from_access_id to $to_access_id";
 	
 	my $status = $self->trigger_bulk_upload($batch_name,  $from_access_id, $to_access_id );
-	
+
+	if ( $status eq "unknown" )
+	{
+		return  $self->check_log_file( $log_file );
+	}
 	return $status;
+}
+
+=item check_log_file( $log_file )
+
+Checks the log file to see if event queue task has been successful or not.
+
+=cut
+
+sub check_log_file
+{
+        my ( $self, $log_file ) = @_;
+
+        if ( -f $log_file )
+        {
+                my $json_text = do
+                {
+                        open(LOG_FILE, $log_file) or return "failed";
+                        local $/;
+                        <LOG_FILE>
+                };
+                my $json = JSON->new;
+                my $data = eval { $json->decode($json_text) };
+                if ( !$@ && $data && defined $data->{tries_since_last_success} && $data->{tries_since_last_success} eq '0' )
+                {
+                        return "success";
+                }
+        }
+        return "failed";
 }
 
 =item restart_batch( $repository, $batch_name )
